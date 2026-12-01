@@ -1,9 +1,0 @@
-{
-  "utc": "2026-11-08T09:48:59.681778+00:00",
-  "owned_export_worker_PIDs_live": [],
-  "batch_worker_pool_joined": true,
-  "all_owned_export_processes_exited": true,
-  "other_jobs_signaled": false,
-  "shared_GPU_models_unloaded": false,
-  "current_MemAvailable": "MemAvailable:   56085132 kB"
-}

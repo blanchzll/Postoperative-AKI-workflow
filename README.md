@@ -1,94 +1,43 @@
-# Postoperative AKI workflow
+# Perioperative AKI risk assessment in gastrointestinal cancer surgery
 
-Code for a multicentre retrospective study of perioperative kidney-risk assessment after gastrointestinal cancer surgery. The source cohort includes 3,710 operations at five Chinese centres and 205 recorded acute kidney injury events.
+Analysis code for the BJA manuscript. The unit of analysis is an operation. The primary analysis applies a common ridge logistic regression and compares lists at fixed capacity within each hospital. The geographic and temporal development series evaluate model selection separately. The software also includes the postoperative day 1 creatinine update, published clinical score comparisons, SHAP calculations, INSPIRE analyses, and trial planning.
 
-The study examines preoperative information requirements, operation-end updating, clinical review allocation, and transport to public sources. Resource comparisons measure recorded-event capture under explicit acquisition and review assumptions.
+## Run the numerical replay
 
-## Quick start
+Use Python 3.12 and the frozen package versions in `requirements.txt`. In the study environment, the numerical replay, including the sample-size and Monte Carlo calculations, reproduced all 19 supplementary tables and passed 38 groups of manuscript checks. The BJA baseline table and publication workbooks were checked against their reference cells.
 
-The root ANALYSIS_CODE.zip contains the November 8 source snapshot. The November 8–11 additions are supplied under workflow_selection_20261111/.
+```sh
+python -m pip install -r requirements.txt
+python run_analysis.py --help
+python run_analysis.py --inputs /path/to/AKI_reviewer_code --out ./aki-results
+```
 
-Python 3.10 or later is sufficient for the aggregate arithmetic check:
+The input directory is the extracted reviewer resource supplied with the study. The runner reads its `aggregate/`, `expected/`, `plots/data/` (numerical source values), and `replay/` input folders. Choose a new or empty output directory. To check the BJA Table 1 cells and rebuild the formatted publication workbooks in the same run, also pass `--bja /path/to/06_Figure_Table_Reproduction`. Outputs include baseline characteristics, tables T01–T19, candidate-model summaries, sensitivity estimates, trial calculations and the claim-level verification record.
 
-~~~sh
-git clone https://github.com/blanchzll/Postoperative-AKI-workflow.git
-cd Postoperative-AKI-workflow
-python3 verify_aggregates.py
-~~~
+**中文入口**　先解压审稿复现资源，将 `--inputs` 指向其中的 `AKI_reviewer_code`。常规运行从冻结的汇总资料生成数值表，并核对论文的关键数字。医院原始数据和逐台预测需按相应机构的授权条件取得。下面的七个入口用于从授权资料重拟合、重建名单或核对个别分析。
 
-The check uses the three supplied aggregate tables, verifies selection/capture arithmetic and the original post hoc reference-margin grid, and creates no patient records. It does not refit models or repeat patient-level resampling.
+## Source map
 
-The repository name was verified against GitHub repository ID 1449983323.
+| Location | Analyses |
+| --- | --- |
+| `steps/01–03` | Preoperative ranking, changes in list membership at surgery end, and the union compared with preoperative selection at the same final capacity in every hospital |
+| `steps/04–09` | POD1 update, assumed collection costs, published scores, 600 supplementary records, INSPIRE and model explanations |
+| `steps/10–13` | Trial scenarios and power simulation, development folds, sensitivity and calibration |
+| `steps/15–16` | Table-by-table verification and checks against reported results |
+| `tables/` | Numerical inputs, baseline characteristics, table assembly, publication workbooks and cell checks |
+| `controlled/`, `replay/程序/`, `replay/原分析代码/` | Restricted-data entry points and source implementations |
+| `original/` | Model development, imputation, tuning, calibration, feature selection, fixed evaluation and related historical analyses, organised by originating run |
 
-## Source code and environments
+Step numbers match the reviewer package. Step 14 generated figures and is omitted from this code release.
 
-The code/ directory mirrors every executable source file in the November 8 manuscript package, including main model development/evaluation, public-source analyses, measurement sensitivity, probability-weighted resource comparisons, figure generation, and document preparation. STUDY_CODE_COVERAGE.csv binds each of the 385 package code paths to its published path and SHA256. The clinical_supplement/ directory additionally preserves the accepted November 8 handoff and its own source manifest. Dated baseline checks remain under provenance/historical/; SOURCE_RELEASE_PREFLIGHT.json and FINAL_PUBLIC_PREFLIGHT.json describe the November 8 expanded release. The environment_specs/ directory records the versioned tabular, foundation-model, language-model and document environments used by the study; these are separate compatible environments.
+## Restricted-data analyses
 
-Historical sources retain their original project paths. Patient-level reproduction requires an authorized copy of the source data and the input/model layout described by the corresponding analysis protocol. These source files are not presented as a single portable executable package. REPRODUCIBILITY.md separates the check performed here from data-dependent stages.
+For example, request the arguments for the domestic refit:
 
-## Data access
+```sh
+python run_analysis.py --inputs /path/to/AKI_reviewer_code --out ./refit-help --controlled 01 -- --help
+```
 
-Clinical records, identifiers, patient-level predictions, bootstrap index streams, access credentials and restricted trained-model artifacts are excluded from this release. INSPIRE and MIMIC-IV require the providers' applicable access permissions and terms. Contact and institutional access arrangements will be supplied after author confirmation.
+The controlled entry points are (01) domestic model refit, (02) domestic list reconstruction, (03) paired patient bootstrap within hospitals, (04) local INSPIRE refit, (05) POD1 metrics from saved predictions, (06) supplementary-record evaluation and (07) published-score comparison. Supply the approved inputs and a fresh destination wherever the command requests them.
 
-## Release status
-
-The November 8 clinical supplement has passed the request-bound numerical and scientific review. Its aggregate results, protocols, code, three figures and eight standalone panel PDFs are in clinical_supplement/. Manuscript files have been assembled for author review; author declarations remain pending. This repository publishes the accepted code and aggregate-results snapshot. The manuscript is under preparation; no publication DOI is assigned.
-
-Results concern retrospective prediction and allocation under the specified conditions. Reported null and adverse comparisons remain part of the study. Source copyright is retained; a reuse licence has not yet been selected by the authors.
-
-## Code coverage and entry points
-
-STUDY_CODE_COVERAGE.csv covers the November 8 executable-source snapshot. The additional release has a separate manifest in workflow_selection_20261111/. Historical source versions remain identified by their dated paths. Use each analysis protocol's current entry point; running every retained Python file would repeat superseded stages.
-
-| Component | Source directory |
-|---|---|
-| Main clinical models, preprocessing, calibration and validation | code/analysis_sources/ |
-| Joint acquisition-and-review budget and MIMIC calendar evaluation | code/analysis_sources/novelty_extension/ |
-| Measurement-condition sensitivity | code/measurement_consistency_20261104_v1/code/ |
-| Probability-weighted acquisition costs | code/probabilistic_resource_analysis_20261105_v1/code/ |
-| Accepted November 8 clinical workflow, monitoring and hard-outcome supplement | clinical_supplement/code/ |
-| Manuscript figures | code/figure_code/ |
-| Earlier accepted document and standalone-panel exports | code/document_code/current_revision_20261108/ |
-| Final table mapping, audit and typography corrections | final_source_audit/code/ |
-
-The repository includes a small aggregate quick-start example and the accepted clinical-supplement aggregates. The full submission archive contains additional aggregate tables. Patient-level modelling and resampling require authorized source inputs; data-acquisition permissions and trained-state access remain subject to the data holders' terms.
-
-## Final source and reporting update (November 8, 2026)
-
-The final_source_audit/ directory adds the source-mapped eTable 4 reporting repair, the source/scientific audit and final-size figure export/verification code. The figures reuse accepted aggregate values; no models, bootstrap samples or workflow scenarios were added. The table now identifies AUROC, Brier score and event capture at 10% and 20% review capacity separately.
-
-To render the three typography-corrected figures with the recorded plotting environment:
-
-~~~sh
-python3 final_source_audit/code/repair_final_size_figures.py --source-script clinical_supplement/code/plot_supplement.py --results clinical_supplement/results --output figures_final_size
-~~~
-
-This portable command reads aggregate CSV files. The source/scientific audit and document checks retain their server-workspace bindings and need the corresponding authorized sources. Previously dated review receipts remain historical; RELEASE_STATUS.json identifies this source snapshot.
-
-## Journal-format source update
-
-The November 8 supplementary-figure export is in jno_supplement_figures/code/. It reconstructs the 18 supplemental figures as 53 native panels and 31 vector pages at 170 mm, with actual Arial 10-point text. The code reuses frozen plotting functions and aggregate results; no estimates or resampling were changed. The final_source_audit/code/ directory includes current Word formatting, native SVG insertion and final source/format verification. Earlier 160-mm exports remain dated intermediate sources.
-
-The full accepted figure assets are supplied in the submission folder; the manifests here record their hashes. Running the current export requires the source/aggregate layout declared in FIGURE_CONTRACT.json and private installed Arial font files. Export scripts accept the documented project/output/font paths and stop if actual Arial is absent. Fonts are not redistributed. The standalone last-three-figure command above remains the earlier intermediate export, while subsequent source updates are listed below.
-
-The source and document checks are computational/editorial checks, not a human expert panel or a clinical implementation evaluation.
-
-The final shared-legend source correction places the reference-grid key only on its applicable eFigure2B panel. All four global shared-legend calls were source-mapped once; numeric artists, intervals and annotations are unchanged. Earlier accepted exports remain in Git history.
-
-## SHAP and resource-based workflow selection update (November 11, 2026)
-
-The workflow_selection_20261111/ directory supplies the added SHAP figure sources, the complete 3968-row resource-choice grid, analysis protocols, verification records, and a portable query tool. WORKFLOW_CHOICE_AND_SHAP_CODE.zip contains the new analysis and reporting source. PRESENTATION_CODE_20261108_10.zip supplies the intervening reference, figure redesign and document-audit code. RELEASE_MANIFEST.json binds these additions to SHA256 hashes.
-
-The selection measure is the incremental number of recorded AKI events captured per 1000 operations relative to nine-input review under a shared acquisition-and-review budget. The scenario parameters are review budget q and incremental acquisition-to-review cost ratios a27 and a38. Calculations reuse saved predictions and the original 2000 paired-context patient-group bootstrap weights. Comparison uses the same eligible records within each evaluation line.
-
-~~~sh
-python3 workflow_selection_20261111/select_workflow.py --evaluation geography --budget 20 --cost27 .15 --cost38 .15
-~~~
-
-The command reads the aggregate grid directly from the supplied ZIP using the Python standard library. It returns observed event capture, paired uncertainty and selection support. Cost ratios are explicit planning scenarios. At 20% budget and both cost ratios .15, geographic evaluation captures 33, 13 and 15 events with 9, 27 and 38 inputs, respectively. Temporal evaluation captures 20, 9 and 9. The complete grid retains ties and overlapping intervals. Bootstrap selection shares describe resampling uncertainty.
-
-FOUR_WORKFLOW_SHAP.csv retains 188 aggregate feature-importance rows for raw and calibrated predictions across four workflows. The added figure displays 36 calibrated contributions. Full-pipeline SHAP explains the saved models on their original development populations. The completed submission package contains 26 supplementary figures across 41 native vector pages. Patient-level inputs and licensed fonts require authorized access for data-dependent reproduction.
-
-## Current manuscript analyses
-
-[Analysis code and reproduction instructions](analysis_v16/README.md) cover paired AKI capture at the same assessment capacity, assessment volume at the same AKI yield, and the fixed-input-count sensitivity analyses.
+Historical scripts document their originating runs and may depend on additional libraries, project-specific file layouts and locked intermediate files. Use a separate writable analysis workspace to run them. Study-specific installation paths have been generalised, and individual record notes have been omitted. Access to Chinese hospital records is arranged through their custodians. INSPIRE access is governed by its data-use agreement. The repository distributes source code, without patient records, prediction files, model weights or figure-rendering code.

@@ -1,2 +1,0 @@
-# R3 JNO shared-legend export correction
-User authorizes final figure/package completion. Preserve v1 accepted038d/f91e untouched. Only eFigure2 is re-rendered: global reference-grid legend belongs toB, notA. No points,CIs,numeric annotations, data, models or statistics change. Other17 supplemental figures retain source panel bytes. Writing thread owns Word/cover/package/publication. Private fonts remain external.
